@@ -1,0 +1,21 @@
+# Merge with: docker compose -f docker-compose.yml -f docker-compose.dev.yml up
+
+services:
+  example-api-service:
+    volumes:
+      - ./services/example-api-service:/app
+      - ./shared:/shared
+    command: uvicorn main:app --host 0.0.0.0 --port ${PORT:-8001} --reload
+
+  example-worker:
+    volumes:
+      - ./services/example-worker:/app
+      - ./shared:/shared
+    command: >
+      watchmedo auto-restart --patterns="*.py" --recursive -- python main.py
+
+  api-gateway:
+    volumes:
+      - ./services/api-gateway:/app
+      - ./shared:/shared
+    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload

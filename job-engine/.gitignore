@@ -1,0 +1,12 @@
+.env
+*.pyc
+__pycache__/
+.venv/
+*.egg-info/
+dist/
+.DS_Store
+*.log
+secrets/
+linkedin_profile/
+*.pem
+*.key

@@ -1,0 +1,147 @@
+{
+  "__inputs": [],
+  "__requires": [
+    { "type": "grafana", "id": "grafana", "name": "Grafana", "version": "11.0.0" },
+    { "type": "datasource", "id": "loki", "name": "Loki", "version": "1.0.0" }
+  ],
+  "annotations": { "list": [] },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 },
+      "id": 1,
+      "title": "Volume and Errors",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "loki", "uid": "loki" },
+      "fieldConfig": { "defaults": {}, "overrides": [] },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 1 },
+      "id": 2,
+      "options": { "barWidth": 0.97, "groupWidth": 0.7 },
+      "targets": [
+        {
+          "expr": "sum by (compose_service) (count_over_time({compose_service=~\".+\"}[1m]))",
+          "legendFormat": "{{compose_service}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Log lines per minute by service",
+      "type": "barchart"
+    },
+    {
+      "datasource": { "type": "loki", "uid": "loki" },
+      "fieldConfig": { "defaults": {}, "overrides": [] },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 1 },
+      "id": 3,
+      "targets": [
+        {
+          "expr": "sum(count_over_time({compose_service=~\".+\"} | json | level=~\"error|critical\" [1m]))",
+          "legendFormat": "errors+critical",
+          "refId": "A"
+        }
+      ],
+      "title": "Error and critical log rate",
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 9 },
+      "id": 10,
+      "title": "Problems",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "loki", "uid": "loki" },
+      "fieldConfig": { "defaults": {}, "overrides": [] },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 10 },
+      "id": 4,
+      "interval": "30s",
+      "options": { "showHeader": true },
+      "targets": [
+        {
+          "expr": "{compose_service=~\".+\"} | json | level=~\"error|critical\" | line_format \"{{.timestamp}} [{{.service}}] {{.event}}\"",
+          "legendFormat": "",
+          "refId": "A",
+          "maxLines": 50
+        }
+      ],
+      "title": "Last 50 ERROR/CRITICAL log lines",
+      "type": "table"
+    },
+    {
+      "datasource": { "type": "loki", "uid": "loki" },
+      "fieldConfig": { "defaults": { "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "red", "value": 1 }] } }, "overrides": [] },
+      "gridPos": { "h": 4, "w": 12, "x": 12, "y": 10 },
+      "id": 5,
+      "options": { "colorMode": "background", "orientation": "auto", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "targets": [
+        { "expr": "sum(rabbitmq_queue_messages{queue=\"dead.example_tasks\"})", "legendFormat": "dead.example_tasks", "refId": "A" },
+        { "expr": "sum(rabbitmq_queue_messages{queue=\"dead.linkedin_tasks\"})", "legendFormat": "dead.linkedin_tasks", "refId": "B" },
+        { "expr": "sum(rabbitmq_queue_messages{queue=\"dead.cv_tasks\"})", "legendFormat": "dead.cv_tasks", "refId": "C" },
+        { "expr": "sum(rabbitmq_queue_messages{queue=\"dead.notification_tasks\"})", "legendFormat": "dead.notification_tasks", "refId": "D" }
+      ],
+      "title": "DLQ depth",
+      "type": "stat"
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 18 },
+      "id": 20,
+      "title": "Activity",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "loki", "uid": "loki" },
+      "fieldConfig": { "defaults": {}, "overrides": [] },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 19 },
+      "id": 21,
+      "targets": [
+        {
+          "expr": "{compose_service=~\".+\"} | json | event=\"Task completed\" or event=\"Job completed\" | line_format \"{{.timestamp}} [{{.service}}] {{.event}} duration={{.duration_ms}}ms\"",
+          "refId": "A",
+          "maxLines": 100
+        }
+      ],
+      "title": "Recent completed activity",
+      "type": "table"
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 27 },
+      "id": 30,
+      "title": "DLQ Detail",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "loki", "uid": "loki" },
+      "fieldConfig": { "defaults": {}, "overrides": [] },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 28 },
+      "id": 31,
+      "targets": [
+        {
+          "expr": "{compose_service=~\".+\"} | json | event=~\".*DLQ.*|.*dead.*|.*Max retries.*\" | line_format \"{{.timestamp}} [{{.service}}] {{.event}} task_id={{.task_id}}\"",
+          "refId": "A",
+          "maxLines": 20
+        }
+      ],
+      "title": "Last 20 DLQ routing events",
+      "type": "table"
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 39,
+  "tags": ["job-engine"],
+  "templating": { "list": [] },
+  "time": { "from": "now-1h", "to": "now" },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "Job Engine",
+  "uid": "job-engine",
+  "version": 1
+}

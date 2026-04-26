@@ -1,0 +1,191 @@
+{
+  "_comment": "Credentials here must match RABBITMQ_DEFAULT_USER / RABBITMQ_DEFAULT_PASS in .env. Update both if you change credentials.",
+  "vhosts": [
+    {"name": "/"}
+  ],
+  "users": [
+    {
+      "name": "jobengine",
+      "password_hash": "changeme",
+      "hashing_algorithm": "rabbit_password_hashing_sha256",
+      "tags": "administrator"
+    }
+  ],
+  "permissions": [
+    {
+      "user": "jobengine",
+      "vhost": "/",
+      "configure": ".*",
+      "write": ".*",
+      "read": ".*"
+    }
+  ],
+  "exchanges": [
+    {
+      "name": "job_engine",
+      "vhost": "/",
+      "type": "topic",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {}
+    },
+    {
+      "name": "job_engine.dlx",
+      "vhost": "/",
+      "type": "topic",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {}
+    }
+  ],
+  "queues": [
+    {
+      "name": "example_tasks",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "job_engine.dlx",
+        "x-dead-letter-routing-key": "dead.task.example",
+        "x-message-ttl": 604800000
+      }
+    },
+    {
+      "name": "linkedin_tasks",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "job_engine.dlx",
+        "x-dead-letter-routing-key": "dead.task.linkedin",
+        "x-message-ttl": 604800000
+      }
+    },
+    {
+      "name": "cv_tasks",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "job_engine.dlx",
+        "x-dead-letter-routing-key": "dead.task.cv",
+        "x-message-ttl": 604800000
+      }
+    },
+    {
+      "name": "notification_tasks",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "job_engine.dlx",
+        "x-dead-letter-routing-key": "dead.task.notification",
+        "x-message-ttl": 604800000
+      }
+    },
+    {
+      "name": "dead.example_tasks",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-message-ttl": 604800000
+      }
+    },
+    {
+      "name": "dead.linkedin_tasks",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-message-ttl": 604800000
+      }
+    },
+    {
+      "name": "dead.cv_tasks",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-message-ttl": 604800000
+      }
+    },
+    {
+      "name": "dead.notification_tasks",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-message-ttl": 604800000
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "source": "job_engine",
+      "vhost": "/",
+      "destination": "example_tasks",
+      "destination_type": "queue",
+      "routing_key": "task.example",
+      "arguments": {}
+    },
+    {
+      "source": "job_engine",
+      "vhost": "/",
+      "destination": "linkedin_tasks",
+      "destination_type": "queue",
+      "routing_key": "task.linkedin",
+      "arguments": {}
+    },
+    {
+      "source": "job_engine",
+      "vhost": "/",
+      "destination": "cv_tasks",
+      "destination_type": "queue",
+      "routing_key": "task.cv",
+      "arguments": {}
+    },
+    {
+      "source": "job_engine",
+      "vhost": "/",
+      "destination": "notification_tasks",
+      "destination_type": "queue",
+      "routing_key": "task.notification",
+      "arguments": {}
+    },
+    {
+      "source": "job_engine.dlx",
+      "vhost": "/",
+      "destination": "dead.example_tasks",
+      "destination_type": "queue",
+      "routing_key": "dead.task.example",
+      "arguments": {}
+    },
+    {
+      "source": "job_engine.dlx",
+      "vhost": "/",
+      "destination": "dead.linkedin_tasks",
+      "destination_type": "queue",
+      "routing_key": "dead.task.linkedin",
+      "arguments": {}
+    },
+    {
+      "source": "job_engine.dlx",
+      "vhost": "/",
+      "destination": "dead.cv_tasks",
+      "destination_type": "queue",
+      "routing_key": "dead.task.cv",
+      "arguments": {}
+    },
+    {
+      "source": "job_engine.dlx",
+      "vhost": "/",
+      "destination": "dead.notification_tasks",
+      "destination_type": "queue",
+      "routing_key": "dead.task.notification",
+      "arguments": {}
+    }
+  ]
+}
